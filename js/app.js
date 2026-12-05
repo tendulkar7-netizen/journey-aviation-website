@@ -65,24 +65,43 @@ function addToCart(id) {
 }
 
 function productImage(product) {
-  const index = Number(product.imageIndex) || 0;
-  const column = index % 8;
-  const row = Math.floor(index / 8);
+  const images = [
+    "01-boeing.jpg",
+    "02-airbus-a320.jpg",
+    "03-lufthansa.jpg",
+    "04-emirates.jpg",
+    "05-air-france.jpg",
+    "06-qatar.jpg",
+    "07-british-airways.jpg",
+    "08-turkish-airlines.jpg",
+    "09-singapore-airlines.jpg",
+    "10-delta.jpg",
+    "11-klm.jpg",
+    "12-united.jpg",
+    "13-fedex.jpg",
+    "14-dhl.jpg",
+    "15-fighter-jet.jpg",
+    "16-military-helicopter.jpg"
+  ];
 
-  const x = (column / 7) * 100;
-  const y = (row / 9) * 100;
+  const index = Math.abs(
+    Number(product.imageIndex) || 0
+  ) % images.length;
 
   return `
-    <div class="aircraft-image"
+    <img
+      src="images/aircraft/${images[index]}"
+      alt="${product.name}"
+      class="aircraft-image"
+      loading="lazy"
       style="
-        background-image: url('${product.image}');
-        background-size: 800% 1000%;
-        background-position: ${x}% ${y}%;
-        background-repeat: no-repeat;
-        width: 100%;
-        aspect-ratio: 1 / 1;
-      ">
-    </div>
+        width:100%;
+        aspect-ratio:1/1;
+        object-fit:contain;
+        display:block;
+        background:#fff;
+      "
+    >
   `;
 }
 function productCard(product) {
