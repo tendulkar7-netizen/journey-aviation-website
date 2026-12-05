@@ -1,9 +1,131 @@
-/* Demonstration catalogue. Replace sample listings, prices and imagery with verified supplier information before selling. */
-const PRODUCTS = [
- {id:"al-101",name:"747 Heritage Collector Model",category:"models",price:899,image:"https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1100&q=85",tag:"Collector selection",short:"A statement display piece inspired by an aviation icon.",description:"A premium-style demonstration listing for collectors who admire the scale and presence of widebody commercial aircraft. Confirm scale, materials, manufacturer, dimensions and included display stand with the supplier before publishing.",specs:[["Category","Aircraft model"],["Display","Desktop / shelf"],["Finish","Supplier confirmation required"],["Availability","Demo listing — not for sale"]]},
- {id:"al-102",name:"A380 Signature Display Model",category:"models",price:1299,image:"https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&w=1100&q=85",tag:"Signature",short:"A striking centerpiece for a dedicated aviation display.",description:"An illustrative product concept celebrating the scale and engineering of the Airbus A380. Verify licensing, scale, materials and exact manufacturer details before offering this item.",specs:[["Category","Aircraft model"],["Display","Collector display"],["Finish","Supplier confirmation required"],["Availability","Demo listing — not for sale"]]},
- {id:"al-103",name:"SkyMaster RC Trainer",category:"rc",price:1499,image:"https://images.unsplash.com/photo-1474302770737-173ee21bab63?auto=format&fit=crop&w=1100&q=85",tag:"RC flight",short:"A premium-style concept for the radio-control enthusiast.",description:"A sample RC aircraft listing. Real listings must clearly state skill level, wingspan, power system, radio equipment, battery requirements, assembly needs and applicable safety guidance.",specs:[["Category","RC aircraft"],["Skill level","Confirm with manufacturer"],["Power system","Supplier confirmation required"],["Availability","Demo listing — not for sale"]]},
- {id:"al-104",name:"Flight Deck Pro Simulator Panel",category:"simulators",price:2499,image:"https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1100&q=85",tag:"Flight systems",short:"A cockpit-inspired concept for immersive simulation spaces.",description:"A demonstration simulator equipment listing. Confirm supported software, connection type, compatibility, dimensions, included controls and warranty with the manufacturer.",specs:[["Category","Flight simulator equipment"],["Compatibility","Confirm before purchase"],["Included components","Supplier confirmation required"],["Availability","Demo listing — not for sale"]]},
- {id:"al-105",name:"Aviation Legends Display Collection",category:"collectibles",price:699,image:"https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&w=1100&q=85",tag:"Limited edit",short:"A collectible-inspired display concept for aviation fans.",description:"An illustrative premium collectibles listing. Confirm authenticity, provenance, production quantity, materials and all included items before representing it as a limited edition.",specs:[["Category","Aviation collectible"],["Edition","Not verified"],["Provenance","Supplier documentation required"],["Availability","Demo listing — not for sale"]]},
- {id:"al-106",name:"Aero Trainer RC Aircraft",category:"rc",price:799,image:"https://images.unsplash.com/photo-1529070538774-1843cb3265df?auto=format&fit=crop&w=1100&q=85",tag:"Enthusiast choice",short:"A sample product concept for learning and recreational RC flight.",description:"A sample RC aircraft listing. Check applicable age guidance, assembly requirements, operating environment and local aviation rules before purchase.",specs:[["Category","RC aircraft"],["Use","Recreational model"],["Specifications","Supplier confirmation required"],["Availability","Demo listing — not for sale"]]}
+const aircraft = [
+  "Boeing 737-800",
+  "Boeing 737 MAX 8",
+  "Boeing 747-400",
+  "Boeing 747-8",
+  "Boeing 777-300ER",
+  "Boeing 787-9 Dreamliner",
+  "Boeing 787-10 Dreamliner",
+  "Airbus A320",
+  "Airbus A320neo",
+  "Airbus A321neo",
+  "Airbus A330-300",
+  "Airbus A330neo",
+  "Airbus A350-900",
+  "Airbus A350-1000",
+  "Airbus A380",
+  "Embraer E190",
+  "Embraer E195-E2",
+  "ATR 72-600",
+  "Bombardier CRJ900",
+  "Concorde",
+  "McDonnell Douglas MD-11",
+  "Boeing 767-300",
+  "Boeing 757-200",
+  "Airbus A300",
+  "Boeing 727",
+  "Lockheed L-1011",
+  "Antonov An-124",
+  "Boeing 747 Cargo",
+  "Airbus A330 Freighter",
+  "Douglas DC-3"
+];
+
+const editions = [
+  "Classic White",
+  "Airline Livery Edition",
+  "Premium Collector Edition",
+  "Airport Display Edition",
+  "Heritage Edition"
+];
+
+const PRODUCTS = aircraft.flatMap((model, i) =>
+  editions.map((edition, j) => ({
+    id: `ja-${String(i * 5 + j + 1).padStart(3, "0")}`,
+    name: `${model} ${edition} Aircraft Model`,
+    category: "models",
+    price: 39 + ((i * 7 + j * 13) % 15) * 10,
+    image: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05",
+    tag: j === 2 ? "Collector Edition" : "Aircraft Model",
+    short: `Miniature ${model} display model`,
+    description: `Illustrative miniature aircraft model inspired by the ${model}. This catalogue listing is a concept and is not a verified product for sale.`,
+    specs: {
+      Aircraft: model,
+      Edition: edition,
+      Category: "Miniature aircraft model",
+      Availability: "To be confirmed"
+    }
+  }))
+);
+
+const CATEGORIES = [
+  { id: "models", name: "Aircraft Models" },
+  { id: "rc", name: "RC Aircraft" },
+  { id: "simulators", name: "Flight Simulators" },
+  { id: "collectibles", name: "Collectibles" }
+];const aircraft = [
+  "Boeing 737-800",
+  "Boeing 737 MAX 8",
+  "Boeing 747-400",
+  "Boeing 747-8",
+  "Boeing 777-300ER",
+  "Boeing 787-9 Dreamliner",
+  "Boeing 787-10 Dreamliner",
+  "Airbus A320",
+  "Airbus A320neo",
+  "Airbus A321neo",
+  "Airbus A330-300",
+  "Airbus A330neo",
+  "Airbus A350-900",
+  "Airbus A350-1000",
+  "Airbus A380",
+  "Embraer E190",
+  "Embraer E195-E2",
+  "ATR 72-600",
+  "Bombardier CRJ900",
+  "Concorde",
+  "McDonnell Douglas MD-11",
+  "Boeing 767-300",
+  "Boeing 757-200",
+  "Airbus A300",
+  "Boeing 727",
+  "Lockheed L-1011",
+  "Antonov An-124",
+  "Boeing 747 Cargo",
+  "Airbus A330 Freighter",
+  "Douglas DC-3"
+];
+
+const editions = [
+  "Classic White",
+  "Airline Livery Edition",
+  "Premium Collector Edition",
+  "Airport Display Edition",
+  "Heritage Edition"
+];
+
+const PRODUCTS = aircraft.flatMap((model, i) =>
+  editions.map((edition, j) => ({
+    id: `ja-${String(i * 5 + j + 1).padStart(3, "0")}`,
+    name: `${model} ${edition} Aircraft Model`,
+    category: "models",
+    price: 39 + ((i * 7 + j * 13) % 15) * 10,
+    image: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05",
+    tag: j === 2 ? "Collector Edition" : "Aircraft Model",
+    short: `Miniature ${model} display model`,
+    description: `Illustrative miniature aircraft model inspired by the ${model}. This catalogue listing is a concept and is not a verified product for sale.`,
+    specs: {
+      Aircraft: model,
+      Edition: edition,
+      Category: "Miniature aircraft model",
+      Availability: "To be confirmed"
+    }
+  }))
+);
+
+const CATEGORIES = [
+  { id: "models", name: "Aircraft Models" },
+  { id: "rc", name: "RC Aircraft" },
+  { id: "simulators", name: "Flight Simulators" },
+  { id: "collectibles", name: "Collectibles" }
 ];
