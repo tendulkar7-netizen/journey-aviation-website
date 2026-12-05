@@ -92,7 +92,7 @@ const PRODUCTS = aircraft.flatMap((model, i) =>
     id: `ja-${String(i * 5 + j + 1).padStart(3, "0")}`,
     name: `${model} ${edition} Toy Aircraft`,
     category: "models",
-    price: 49 + ((i * 7 + j * 13) % 30) * 10,
+    price: 599 + ((i * 7 + j * 13) % 30) * 10,
     image: "images/aircraft/journey-aviation-80.png",
     imageIndex: i,
     tag: j === 2 ? "Collector Edition" : "Miniature Toy",
