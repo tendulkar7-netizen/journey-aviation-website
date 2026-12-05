@@ -46,7 +46,7 @@ const PRODUCTS = aircraft.flatMap((model, i) =>
     category: "models",
     price: 39 + ((i * 7 + j * 13) % 15) * 10,
     image: model === "Airbus A380"
-  ? "images/aircraft/boeing-737.jpg"
+  ? "images/aircraft/airbus-a380-toy.jpg"
   : "https://images.unsplash.com/photo-1436491865332-7a61a109cc05",,
     tag: j === 2 ? "Collector Edition" : "Aircraft Model",
     short: `Miniature ${model} display model`,
