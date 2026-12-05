@@ -14,20 +14,19 @@ const getCart = () => {
   }
 };
 
-const saveCart = cart => {
+const saveCart = cart =>
   localStorage.setItem(CART_KEY, JSON.stringify(cart));
-};
 
 const getProduct = id =>
-  PRODUCTS.find(product => String(product.id) === String(id));
+  PRODUCTS.find(p => String(p.id) === String(id));
 
 function updateCartCount() {
-  const cart = getCart();
-  const count = cart.reduce((total, item) => total + item.quantity, 0);
+  const count = getCart().reduce(
+    (total, item) => total + Number(item.quantity || 0), 0
+  );
 
-  document.querySelectorAll("[data-cart-count]").forEach(element => {
-    element.textContent = count;
-  });
+  document.querySelectorAll(".cart-count, [data-cart-count]")
+    .forEach(el => el.textContent = count);
 }
 
 function showToast(message) {
@@ -47,27 +46,29 @@ function showToast(message) {
 
 function addToCart(id) {
   const product = getProduct(id);
-
   if (!product) return;
 
   const cart = getCart();
-  const existing = cart.find(item => String(item.id) === String(id));
+  const existing = cart.find(
+    item => String(item.id) === String(id)
+  );
 
   if (existing) {
-    existing.quantity += 1;
+    existing.quantity++;
   } else {
     cart.push({ id, quantity: 1 });
   }
 
   saveCart(cart);
   updateCartCount();
-  showToast("Added to your cart");
+  showToast("Added to your cart!");
 }
 
 function productImage(product) {
   const index = Number(product.imageIndex) || 0;
   const column = index % 8;
   const row = Math.floor(index / 8);
+
   const x = (column / 7) * 100;
   const y = (row / 9) * 100;
 
@@ -84,18 +85,22 @@ function productImage(product) {
     </div>
   `;
 }
-
 function productCard(product) {
   return `
     <article class="product-card">
-      <a class="product-image" href="product.html?id=${encodeURIComponent(product.id)}">
+      <a class="product-image"
+         href="product.html?id=${encodeURIComponent(product.id)}">
         ${productImage(product)}
       </a>
 
       <div class="product-info">
-        <span class="product-tag">${product.tag || "Aircraft model"}</span>
+        <span class="product-tag">
+          ${product.tag || "Aircraft model"}
+        </span>
+
         <h3>${product.name}</h3>
         <p>${product.short || ""}</p>
+
         <div class="product-bottom">
           <strong>${money(product.price)}</strong>
           <button class="add-to-cart" data-add="${product.id}">
@@ -114,48 +119,59 @@ function bindAddButtons() {
     });
   });
 }
+
 function renderFeatured() {
   const container = document.querySelector("#featured-products");
   if (!container) return;
 
-  const featured = PRODUCTS.slice(0, 8);
-  container.innerHTML = featured.map(productCard).join("");
+  container.innerHTML = PRODUCTS
+    .slice(0, 8)
+    .map(productCard)
+    .join("");
+
   bindAddButtons();
 }
 
 function renderShop() {
-  const container = document.querySelector("#product-grid");
+  const container = document.querySelector("#shop-products");
   if (!container) return;
 
   const category = document.querySelector("#category-filter");
   const sort = document.querySelector("#sort-filter");
-  const search = document.querySelector("#product-search");
+  const search = document.querySelector("#search-products");
+  const count = document.querySelector("#result-count");
 
   function update() {
     let products = [...PRODUCTS];
 
     const selectedCategory = category?.value || "all";
     const searchText = (search?.value || "").toLowerCase().trim();
-    const sortValue = sort?.value || "default";
+    const sortValue = sort?.value || "featured";
 
     if (selectedCategory !== "all") {
-      products = products.filter(product =>
-        product.category === selectedCategory
+      products = products.filter(
+        p => p.category === selectedCategory
       );
     }
 
     if (searchText) {
-      products = products.filter(product =>
-        product.name.toLowerCase().includes(searchText)
+      products = products.filter(p =>
+        `${p.name} ${p.short || ""}`
+          .toLowerCase()
+          .includes(searchText)
       );
     }
 
-    if (sortValue === "low-high") {
+    if (sortValue === "low") {
       products.sort((a, b) => a.price - b.price);
-    } else if (sortValue === "high-low") {
+    } else if (sortValue === "high") {
       products.sort((a, b) => b.price - a.price);
     } else if (sortValue === "name") {
       products.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    if (count) {
+      count.textContent = `${products.length} Products`;
     }
 
     container.innerHTML = products.length
@@ -165,21 +181,32 @@ function renderShop() {
     bindAddButtons();
   }
 
-  [category, sort, search].filter(Boolean).forEach(element => {
-    element.addEventListener("input", update);
-    element.addEventListener("change", update);
-  });
+  const params = new URLSearchParams(window.location.search);
+  const requestedCategory = params.get("category");
+
+  if (
+    category &&
+    requestedCategory &&
+    [...category.options].some(o => o.value === requestedCategory)
+  ) {
+    category.value = requestedCategory;
+  }
+
+  [category, sort, search]
+    .filter(Boolean)
+    .forEach(element => {
+      element.addEventListener("input", update);
+      element.addEventListener("change", update);
+    });
 
   update();
 }
-
 function renderProduct() {
   const container = document.querySelector("#product-detail");
   if (!container) return;
 
   const params = new URLSearchParams(window.location.search);
-  const id = params.get("id");
-  const product = getProduct(id);
+  const product = getProduct(params.get("id"));
 
   if (!product) {
     container.innerHTML = "<p>Aircraft not found.</p>";
@@ -190,25 +217,30 @@ function renderProduct() {
     <div class="product-detail-image">
       ${productImage(product)}
     </div>
+
     <div class="product-detail-info">
       <span>${product.tag || "Aircraft model"}</span>
       <h1>${product.name}</h1>
       <h2>${money(product.price)}</h2>
       <p>${product.description || product.short || ""}</p>
+
       <button class="add-to-cart" data-add="${product.id}">
         Add to cart
       </button>
+
       <h3>Specifications</h3>
       <ul>
-        ${Object.entries(product.specs || {}).map(([key, value]) =>
-          `<li><strong>${key}:</strong> ${value}</li>`
-        ).join("")}
+        ${Object.entries(product.specs || {})
+          .map(([key, value]) =>
+            `<li><strong>${key}:</strong> ${value}</li>`
+          ).join("")}
       </ul>
     </div>
   `;
 
   bindAddButtons();
 }
+
 function renderCart() {
   const container = document.querySelector("#cart-items");
   if (!container) return;
@@ -253,11 +285,11 @@ function renderCart() {
 
   container.querySelectorAll("[data-remove]").forEach(button => {
     button.addEventListener("click", () => {
-      const updatedCart = getCart().filter(
+      const updated = getCart().filter(
         item => String(item.id) !== button.dataset.remove
       );
 
-      saveCart(updatedCart);
+      saveCart(updated);
       renderCart();
       updateCartCount();
     });
@@ -268,12 +300,13 @@ function renderCart() {
 
 function setupMenu() {
   const menuButton = document.querySelector(".menu-toggle");
-  const navigation = document.querySelector(".site-nav");
+  const navigation = document.querySelector(".main-nav");
 
   if (!menuButton || !navigation) return;
 
   menuButton.addEventListener("click", () => {
-    navigation.classList.toggle("active");
+    const opened = navigation.classList.toggle("active");
+    menuButton.setAttribute("aria-expanded", String(opened));
   });
 }
 
