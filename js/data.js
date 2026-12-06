@@ -17,7 +17,7 @@ const initialAircraft = Array.from({ length: 21 }, (_, i) => {
     id: `ja-rc-${number}`,
     name: `RC Stunt Aircraft ${number}`,
     category: "stunt",
-    price: 299 + i * 10,
+    price: 599 + i * 25,
     image: `images/aircraft/rc-aircraft/RC_Stunt_${number}.jpg`,
     imageIndex: i,
     tag: "RC Stunt Collection",
@@ -34,7 +34,6 @@ const initialAircraft = Array.from({ length: 21 }, (_, i) => {
 });
 
 // Reserved catalogue capacity for future products.
-// Add real aircraft details and photographs as they become available.
 const futureAircraft = Array.from({ length: 129 }, (_, i) => {
   const number = String(i + 22).padStart(3, "0");
 
@@ -42,8 +41,8 @@ const futureAircraft = Array.from({ length: 129 }, (_, i) => {
     id: `ja-future-${number}`,
     name: `Aircraft Collection ${number}`,
     category: "rc",
-    price: 299,
-    image: "images/aircraft/rc-aircraft/RC_Stunt_01.jpg",
+    price: 599,
+    image: "images/aircraft/rc-aircraft/RC_Stunt_08.jpg",
     imageIndex: 0,
     tag: "Coming Soon",
     short: "New aircraft collection entry.",
@@ -57,6 +56,7 @@ const futureAircraft = Array.from({ length: 129 }, (_, i) => {
   };
 });
 
+// Exclude aircraft 01, 06 and 07 from the public catalogue.
 const PRODUCTS = [
   ...initialAircraft.filter(product =>
     !["ja-rc-01", "ja-rc-06", "ja-rc-07"].includes(product.id)
