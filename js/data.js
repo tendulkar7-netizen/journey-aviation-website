@@ -58,6 +58,8 @@ const futureAircraft = Array.from({ length: 129 }, (_, i) => {
 });
 
 const PRODUCTS = [
-  ...initialAircraft,
+  ...initialAircraft.filter(product =>
+    !["ja-rc-01", "ja-rc-06", "ja-rc-07"].includes(product.id)
+  ),
   ...futureAircraft
 ];
