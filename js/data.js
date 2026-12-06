@@ -1,115 +1,63 @@
-const aircraft = [
-  "Boeing 737-800",
-  "Boeing 737 MAX 8",
-  "Boeing 747-400",
-  "Boeing 747-8",
-  "Boeing 777-300ER",
-  "Boeing 787-9 Dreamliner",
-  "Boeing 787-10 Dreamliner",
-  "Boeing 767-300",
-  "Boeing 757-200",
-  "Boeing 727",
-  "Airbus A220",
-  "Airbus A318",
-  "Airbus A319",
-  "Airbus A320",
-  "Airbus A320neo",
-  "Airbus A321neo",
-  "Airbus A330-300",
-  "Airbus A330neo",
-  "Airbus A350-900",
-  "Airbus A350-1000",
-  "Airbus A380",
-  "Embraer E170",
-  "Embraer E175",
-  "Embraer E190",
-  "Embraer E195-E2",
-  "ATR 42-600",
-  "ATR 72-600",
-  "Bombardier CRJ700",
-  "Bombardier CRJ900",
-  "Bombardier Dash 8",
-  "Concorde",
-  "Douglas DC-3",
-  "Douglas DC-4",
-  "Douglas DC-6",
-  "Lockheed L-1011",
-  "McDonnell Douglas MD-11",
-  "McDonnell Douglas MD-80",
-  "Boeing 707",
-  "Boeing 717",
-  "Boeing 737-200",
-  "Airbus A300",
-  "Airbus A310",
-  "Airbus A330 Freighter",
-  "Boeing 747 Cargo",
-  "Boeing 777 Freighter",
-  "Airbus Beluga",
-  "Antonov An-124",
-  "Antonov An-225",
-  "Cessna 172",
-  "Cessna 182",
-  "Cessna Caravan",
-  "Beechcraft King Air",
-  "Piper PA-28",
-  "Piper PA-34",
-  "Cirrus SR22",
-  "Diamond DA40",
-  "Pilatus PC-12",
-  "Gulfstream G650",
-  "Bombardier Global 7500",
-  "Dassault Falcon 7X",
-  "Embraer Phenom 300",
-  "Learjet 75",
-  "De Havilland Beaver",
-  "De Havilland Twin Otter",
-  "Grumman Goose",
-  "Catalina PBY",
-  "Junkers Ju 52",
-  "Fokker F27",
-  "Fokker 100",
-  "Saab 340",
-  "Saab 2000",
-  "BAe 146",
-  "Avro RJ85",
-  "Tupolev Tu-154",
-  "Ilyushin Il-76",
-  "Yakovlev Yak-40",
-  "Shorts 360",
-  "Dornier 328"
+const CATEGORIES = [
+  { id: "rc", name: "RC Aircraft" },
+  { id: "stunt", name: "RC Stunt Aircraft" },
+  { id: "gliders", name: "RC Gliders" },
+  { id: "helicopters", name: "RC Helicopters" },
+  { id: "trainers", name: "RC Trainers" },
+  { id: "models", name: "Aircraft Models" },
+  { id: "collectibles", name: "Collectibles" },
+  { id: "simulators", name: "Flight Simulators" }
 ];
 
-const editions = [
-  "Classic Edition",
-  "Airline Livery Edition",
-  "Premium Collector Edition",
-  "Airport Display Edition",
-  "Heritage Edition"
-];
+// First 21 aircraft photographs already uploaded to GitHub.
+const initialAircraft = Array.from({ length: 21 }, (_, i) => {
+  const number = String(i + 1).padStart(2, "0");
 
-const PRODUCTS = aircraft.flatMap((model, i) =>
-  editions.map((edition, j) => ({
-    id: `ja-${String(i * 5 + j + 1).padStart(3, "0")}`,
-    name: `${model} ${edition} Toy Aircraft`,
-    category: "models",
-    price: 599 + ((i * 7 + j * 13) % 30) * 10,
-    image: "images/aircraft/journey-aviation-80.png",
+  return {
+    id: `ja-rc-${number}`,
+    name: `RC Stunt Aircraft ${number}`,
+    category: "stunt",
+    price: 299 + i * 10,
+    image: `images/aircraft/rc-aircraft/RC_Stunt_${number}.jpg`,
     imageIndex: i,
-    tag: j === 2 ? "Collector Edition" : "Miniature Toy",
-    short: `Collectible miniature ${model} toy aircraft`,
-    description: `Miniature collectible ${model} toy aircraft model. Product availability and specifications to be confirmed.`,
+    tag: "RC Stunt Collection",
+    short: "Colorful remote-control aerobatic aircraft.",
+    description:
+      "Explore this RC aircraft from the Journey Aviation collection. Please confirm specifications and availability before ordering.",
     specs: {
-      Aircraft: model,
-      Edition: edition,
-      Category: "Miniature toy aircraft",
+      Collection: "RC Aircraft",
+      Type: "Stunt Aircraft",
+      Model: `RC Stunt ${number}`,
       Availability: "To be confirmed"
     }
-  }))
-);
+  };
+});
 
-const CATEGORIES = [
-  { id: "models", name: "Aircraft Models" },
-  { id: "rc", name: "RC Aircraft" },
-  { id: "simulators", name: "Flight Simulators" },
-  { id: "collectibles", name: "Collectibles" }
+// Reserved catalogue capacity for future products.
+// Add real aircraft details and photographs as they become available.
+const futureAircraft = Array.from({ length: 129 }, (_, i) => {
+  const number = String(i + 22).padStart(3, "0");
+
+  return {
+    id: `ja-future-${number}`,
+    name: `Aircraft Collection ${number}`,
+    category: "rc",
+    price: 299,
+    image: "images/aircraft/rc-aircraft/RC_Stunt_01.jpg",
+    imageIndex: 0,
+    tag: "Coming Soon",
+    short: "New aircraft collection entry.",
+    description:
+      "This catalogue position is reserved for a future aircraft. Product details and availability will be announced later.",
+    specs: {
+      Collection: "Future Collection",
+      Availability: "Coming Soon"
+    },
+    comingSoon: true
+  };
+});
+
+const PRODUCTS = [
+  ...initialAircraft,
+  ...futureAircraft
 ];
