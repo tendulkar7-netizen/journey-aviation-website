@@ -20,9 +20,13 @@ const saveCart = cart =>
 const getProduct = id =>
   PRODUCTS.find(p => String(p.id) === String(id));
 
+const getAvailableProducts = () =>
+  PRODUCTS.filter(product => !product.comingSoon);
+
 function updateCartCount() {
   const count = getCart().reduce(
-    (total, item) => total + Number(item.quantity || 0), 0
+    (total, item) => total + Number(item.quantity || 0),
+    0
   );
 
   document.querySelectorAll(".cart-count, [data-cart-count]")
@@ -46,17 +50,22 @@ function showToast(message) {
 
 function addToCart(id) {
   const product = getProduct(id);
-  if (!product) return;
+
+  if (!product || product.comingSoon) return;
 
   const cart = getCart();
+
   const existing = cart.find(
     item => String(item.id) === String(id)
   );
 
   if (existing) {
-    existing.quantity++;
+    existing.quantity = Number(existing.quantity || 0) + 1;
   } else {
-    cart.push({ id, quantity: 1 });
+    cart.push({
+      id: product.id,
+      quantity: 1
+    });
   }
 
   saveCart(cart);
@@ -65,32 +74,12 @@ function addToCart(id) {
 }
 
 function productImage(product) {
-  const images = [
-    "01-boeing.jpg",
-    "02-airbus-a320.jpg",
-    "03-lufthansa.jpg",
-    "04-emirates.jpg",
-    "05-air-france.jpg",
-    "06-qatar.jpg",
-    "07-british-airways.jpg",
-    "08-turkish-airlines.jpg",
-    "09-singapore-airlines.jpg",
-    "10-delta.jpg",
-    "11-klm.jpg",
-    "12-united.jpg",
-    "13-fedex.jpg",
-    "14-dhl.jpg",
-    "15-fighter-jet.jpg",
-    "16-military-helicopter.jpg"
-  ];
-
-  const index = Math.abs(
-    Number(product.imageIndex) || 0
-  ) % images.length;
+  const image = product.image ||
+    "images/aircraft/rc-aircraft/RC_Stunt_01.jpg";
 
   return `
     <img
-      src="images/aircraft/${images[index]}"
+      src="${image}"
       alt="${product.name}"
       class="aircraft-image"
       loading="lazy"
@@ -101,9 +90,11 @@ function productImage(product) {
         display:block;
         background:#fff;
       "
+      onerror="this.onerror=null;this.src='images/aircraft/rc-aircraft/RC_Stunt_01.jpg';"
     >
   `;
 }
+
 function productCard(product) {
   return `
     <article class="product-card">
@@ -114,7 +105,7 @@ function productCard(product) {
 
       <div class="product-info">
         <span class="product-tag">
-          ${product.tag || "Aircraft model"}
+          ${product.tag || "Aircraft"}
         </span>
 
         <h3>${product.name}</h3>
@@ -122,6 +113,7 @@ function productCard(product) {
 
         <div class="product-bottom">
           <strong>${money(product.price)}</strong>
+
           <button class="add-to-cart" data-add="${product.id}">
             Add to cart
           </button>
@@ -141,9 +133,10 @@ function bindAddButtons() {
 
 function renderFeatured() {
   const container = document.querySelector("#featured-products");
+
   if (!container) return;
 
-  container.innerHTML = PRODUCTS
+  container.innerHTML = getAvailableProducts()
     .slice(0, 8)
     .map(productCard)
     .join("");
@@ -153,6 +146,7 @@ function renderFeatured() {
 
 function renderShop() {
   const container = document.querySelector("#shop-products");
+
   if (!container) return;
 
   const category = document.querySelector("#category-filter");
@@ -161,21 +155,21 @@ function renderShop() {
   const count = document.querySelector("#result-count");
 
   function update() {
-    let products = [...PRODUCTS];
+    let products = [...getAvailableProducts()];
 
     const selectedCategory = category?.value || "all";
     const searchText = (search?.value || "").toLowerCase().trim();
     const sortValue = sort?.value || "featured";
 
     if (selectedCategory !== "all") {
-      products = products.filter(
-        p => p.category === selectedCategory
+      products = products.filter(product =>
+        product.category === selectedCategory
       );
     }
 
     if (searchText) {
-      products = products.filter(p =>
-        `${p.name} ${p.short || ""}`
+      products = products.filter(product =>
+        `${product.name} ${product.short || ""} ${product.description || ""}`
           .toLowerCase()
           .includes(searchText)
       );
@@ -206,7 +200,9 @@ function renderShop() {
   if (
     category &&
     requestedCategory &&
-    [...category.options].some(o => o.value === requestedCategory)
+    [...category.options].some(option =>
+      option.value === requestedCategory
+    )
   ) {
     category.value = requestedCategory;
   }
@@ -220,14 +216,16 @@ function renderShop() {
 
   update();
 }
+
 function renderProduct() {
   const container = document.querySelector("#product-detail");
+
   if (!container) return;
 
   const params = new URLSearchParams(window.location.search);
   const product = getProduct(params.get("id"));
 
-  if (!product) {
+  if (!product || product.comingSoon) {
     container.innerHTML = "<p>Aircraft not found.</p>";
     return;
   }
@@ -238,9 +236,11 @@ function renderProduct() {
     </div>
 
     <div class="product-detail-info">
-      <span>${product.tag || "Aircraft model"}</span>
+      <span>${product.tag || "Aircraft"}</span>
+
       <h1>${product.name}</h1>
       <h2>${money(product.price)}</h2>
+
       <p>${product.description || product.short || ""}</p>
 
       <button class="add-to-cart" data-add="${product.id}">
@@ -248,6 +248,7 @@ function renderProduct() {
       </button>
 
       <h3>Specifications</h3>
+
       <ul>
         ${Object.entries(product.specs || {})
           .map(([key, value]) =>
@@ -261,10 +262,13 @@ function renderProduct() {
 }
 
 function renderCart() {
-  const container = document.querySelector("#cart-items");
+  const container =
+    document.querySelector("#cart-content") ||
+    document.querySelector("#cart-items");
+
   if (!container) return;
 
-  const cart = getCart();
+  const cart = getCart().filter(item => getProduct(item.id));
 
   if (!cart.length) {
     container.innerHTML = "<p>Your cart is empty.</p>";
@@ -276,9 +280,12 @@ function renderCart() {
 
   container.innerHTML = cart.map(item => {
     const product = getProduct(item.id);
-    if (!product) return "";
 
-    const subtotal = product.price * item.quantity;
+    if (!product || product.comingSoon) return "";
+
+    const quantity = Math.max(1, Number(item.quantity) || 1);
+    const subtotal = product.price * quantity;
+
     total += subtotal;
 
     return `
@@ -286,11 +293,15 @@ function renderCart() {
         <div class="cart-item-image">
           ${productImage(product)}
         </div>
+
         <div>
           <h3>${product.name}</h3>
-          <p>${money(product.price)} × ${item.quantity}</p>
+          <p>${money(product.price)} × ${quantity}</p>
           <strong>${money(subtotal)}</strong>
-          <button data-remove="${product.id}">Remove</button>
+
+          <button data-remove="${product.id}">
+            Remove
+          </button>
         </div>
       </div>
     `;
