@@ -154,7 +154,7 @@ p { color: var(--muted); }
 .hero-image {
   min-height: 390px;
   background:
-    url("../images/aircraft/rc-aircraft/RC_Stunt_01.jpg")
+    url("../images/aircraft/rc-aircraft/RC_Stunt_08.jpg")
     center/contain no-repeat;
 }
 
@@ -216,7 +216,7 @@ p { color: var(--muted); }
   border: 1px solid var(--border);
   background:
     linear-gradient(0deg,rgba(4,8,14,.95),rgba(4,8,14,.1)),
-    url("../images/aircraft/rc-aircraft/RC_Stunt_01.jpg") center/cover;
+    url("../images/aircraft/rc-aircraft/RC_Stunt_08.jpg") center/cover;
   transition: .35s;
 }
 
@@ -538,7 +538,7 @@ textarea:focus { border-color: var(--gold); }
 .about-image {
   min-height: 350px;
   background:
-    url("../images/aircraft/rc-aircraft/RC_Stunt_06.jpg")
+    url("../images/aircraft/rc-aircraft/RC_Stunt_09.jpg")
     center/contain no-repeat;
 }
 
@@ -638,6 +638,7 @@ textarea:focus { border-color: var(--gold); }
 @media (max-width: 1050px) {
   .main-nav { gap: 12px; }
   .main-nav a { font-size: 10px; }
+
   .product-grid,
   #featured-products,
   #shop-products {
@@ -665,9 +666,7 @@ textarea:focus { border-color: var(--gold); }
   }
 
   .main-nav.open { display: flex; }
-
   .main-nav a { font-size: 13px; }
-
   .header-actions { margin-left: auto; }
 
   .hero {
@@ -677,7 +676,6 @@ textarea:focus { border-color: var(--gold); }
   }
 
   .hero-image { min-height: 260px; }
-
   .section { padding: 60px 6%; }
 
   .trust-strip {
@@ -697,7 +695,6 @@ textarea:focus { border-color: var(--gold); }
   }
 
   .feature-photo { min-height: 280px; }
-
   .feature-content { padding: 35px 7%; }
 
   .product-grid,
